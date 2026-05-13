@@ -1,0 +1,1373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WorkBridge — Local Jobs Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<style>
+  :root {
+    --cream: #FAF7F2;
+    --ink: #1A1611;
+    --ink2: #4A4540;
+    --ink3: #8A847E;
+    --rust: #C4521A;
+    --rust-light: #F5E8DF;
+    --rust-dark: #8F3A10;
+    --sage: #4A7C59;
+    --sage-light: #E3EDE6;
+    --gold: #D4A017;
+    --gold-light: #FDF4D8;
+    --border: rgba(26,22,17,0.12);
+    --border2: rgba(26,22,17,0.06);
+    --white: #FFFFFF;
+    --radius: 10px;
+    --radius-lg: 16px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--ink);
+    min-height: 100vh;
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  /* NAV */
+  nav {
+    background: var(--ink);
+    padding: 0 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 60px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .nav-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    color: var(--cream);
+    cursor: pointer;
+    letter-spacing: -0.5px;
+  }
+  .nav-logo span { color: var(--rust); }
+  .nav-links {
+    display: flex;
+    gap: 0;
+    list-style: none;
+  }
+  .nav-links li a {
+    color: rgba(250,247,242,0.65);
+    text-decoration: none;
+    font-size: 14px;
+    padding: 8px 14px;
+    border-radius: 6px;
+    transition: all 0.15s;
+    display: block;
+  }
+  .nav-links li a:hover, .nav-links li a.active {
+    color: var(--cream);
+    background: rgba(250,247,242,0.08);
+  }
+  .nav-actions { display: flex; gap: 8px; }
+  .btn-nav-outline {
+    background: transparent;
+    border: 1px solid rgba(250,247,242,0.25);
+    color: var(--cream);
+    padding: 7px 16px;
+    border-radius: 6px;
+    font-size: 13px;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.15s;
+  }
+  .btn-nav-outline:hover { background: rgba(250,247,242,0.08); }
+  .btn-nav-fill {
+    background: var(--rust);
+    border: 1px solid var(--rust);
+    color: white;
+    padding: 7px 16px;
+    border-radius: 6px;
+    font-size: 13px;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.15s;
+  }
+  .btn-nav-fill:hover { background: var(--rust-dark); }
+
+  /* PAGES */
+  .page { display: none; animation: fadeIn 0.2s ease; }
+  .page.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* BUTTONS */
+  .btn-primary {
+    background: var(--rust);
+    color: white;
+    border: none;
+    padding: 11px 24px;
+    border-radius: var(--radius);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.15s;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn-primary:hover { background: var(--rust-dark); transform: translateY(-1px); }
+  .btn-outline {
+    background: transparent;
+    color: var(--ink);
+    border: 1px solid var(--border);
+    padding: 11px 24px;
+    border-radius: var(--radius);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.15s;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn-outline:hover { background: rgba(26,22,17,0.04); }
+
+  /* CARDS */
+  .card {
+    background: var(--white);
+    border: 1px solid var(--border2);
+    border-radius: var(--radius-lg);
+    padding: 1.5rem;
+    transition: box-shadow 0.2s, transform 0.2s;
+  }
+  .card:hover { box-shadow: 0 4px 20px rgba(26,22,17,0.08); transform: translateY(-2px); }
+
+  /* BADGE */
+  .badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 500;
+  }
+  .badge-rust { background: var(--rust-light); color: var(--rust-dark); }
+  .badge-sage { background: var(--sage-light); color: var(--sage); }
+  .badge-gold { background: var(--gold-light); color: #7A5C0A; }
+  .badge-gray { background: rgba(26,22,17,0.06); color: var(--ink2); }
+
+  /* SECTION */
+  .section { padding: 4rem 2rem; max-width: 1100px; margin: 0 auto; }
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 32px;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 0.4rem;
+    line-height: 1.2;
+  }
+  .section-sub {
+    color: var(--ink3);
+    font-size: 15px;
+    margin-bottom: 2.5rem;
+  }
+
+  /* FORM */
+  .form-group { margin-bottom: 1.25rem; }
+  .form-label { display: block; font-size: 13px; font-weight: 500; color: var(--ink2); margin-bottom: 6px; }
+  .form-input, .form-select, .form-textarea {
+    width: 100%;
+    padding: 10px 14px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    background: var(--white);
+    color: var(--ink);
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .form-input:focus, .form-select:focus, .form-textarea:focus {
+    border-color: var(--rust);
+  }
+  .form-textarea { min-height: 120px; resize: vertical; }
+
+  /* GRID */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; }
+  @media (max-width: 768px) {
+    .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+  }
+
+  /* ===================== HOME ===================== */
+  .hero {
+    background: var(--ink);
+    padding: 5rem 2rem 4rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -80px; right: -80px;
+    width: 400px; height: 400px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(196,82,26,0.15) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero-inner { max-width: 1100px; margin: 0 auto; }
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 52px;
+    font-weight: 800;
+    color: var(--cream);
+    line-height: 1.1;
+    max-width: 680px;
+    margin-bottom: 1rem;
+  }
+  .hero h1 span { color: var(--rust); }
+  .hero-sub {
+    color: rgba(250,247,242,0.6);
+    font-size: 17px;
+    max-width: 480px;
+    margin-bottom: 2.5rem;
+    line-height: 1.7;
+  }
+  .hero-search {
+    display: flex;
+    gap: 0;
+    max-width: 580px;
+    background: white;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+  .hero-search input {
+    flex: 1;
+    padding: 14px 18px;
+    border: none;
+    outline: none;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    color: var(--ink);
+  }
+  .hero-search select {
+    border: none;
+    border-left: 1px solid var(--border);
+    padding: 14px 12px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    color: var(--ink2);
+    background: white;
+    outline: none;
+    cursor: pointer;
+  }
+  .hero-search button {
+    background: var(--rust);
+    color: white;
+    border: none;
+    padding: 14px 22px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .hero-search button:hover { background: var(--rust-dark); }
+  .hero-stats {
+    display: flex;
+    gap: 2.5rem;
+    margin-top: 2.5rem;
+  }
+  .hero-stat-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 28px;
+    color: var(--cream);
+    font-weight: 700;
+  }
+  .hero-stat-label {
+    font-size: 12px;
+    color: rgba(250,247,242,0.5);
+    margin-top: 2px;
+  }
+
+  .quick-actions {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    padding: 1.5rem 2rem;
+    background: var(--white);
+    border-bottom: 1px solid var(--border2);
+    max-width: 100%;
+  }
+  .quick-action-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 18px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: transparent;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    color: var(--ink2);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .quick-action-btn:hover { background: var(--rust-light); color: var(--rust-dark); border-color: var(--rust); }
+  .quick-action-btn i { font-size: 16px; color: var(--rust); }
+
+  .featured-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; }
+  @media (max-width: 900px) { .featured-grid { grid-template-columns: 1fr; } }
+
+  .job-card { cursor: pointer; }
+  .job-card-top {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  .company-logo {
+    width: 44px; height: 44px;
+    border-radius: 10px;
+    background: var(--cream);
+    border: 1px solid var(--border2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+  .job-title { font-weight: 600; font-size: 15px; color: var(--ink); margin-bottom: 2px; }
+  .job-company { font-size: 13px; color: var(--ink3); }
+  .job-meta { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+  .job-footer { display: flex; align-items: center; justify-content: space-between; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border2); }
+  .job-salary { font-weight: 600; font-size: 14px; color: var(--sage); }
+  .job-time { font-size: 12px; color: var(--ink3); }
+
+  /* ===================== FIND JOBS ===================== */
+  .jobs-layout { display: grid; grid-template-columns: 260px 1fr; gap: 2rem; padding: 2rem; max-width: 1100px; margin: 0 auto; }
+  .filters-panel { }
+  .filter-section { margin-bottom: 1.75rem; }
+  .filter-title { font-size: 13px; font-weight: 600; color: var(--ink); margin-bottom: 10px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .filter-option { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; cursor: pointer; }
+  .filter-option input { accent-color: var(--rust); }
+  .filter-option label { font-size: 14px; color: var(--ink2); cursor: pointer; }
+  .jobs-list { }
+  .search-bar-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 1.5rem;
+  }
+  .search-bar-row input {
+    flex: 1;
+    padding: 11px 14px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    outline: none;
+    background: var(--white);
+  }
+  .search-bar-row input:focus { border-color: var(--rust); }
+  .results-info { font-size: 13px; color: var(--ink3); margin-bottom: 1rem; }
+  .job-list-item {
+    background: var(--white);
+    border: 1px solid var(--border2);
+    border-radius: var(--radius-lg);
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 1rem;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .job-list-item:hover { border-color: var(--rust); transform: translateX(3px); }
+  .job-list-top { display: flex; align-items: flex-start; justify-content: space-between; }
+  .job-list-left { display: flex; gap: 12px; }
+  .job-list-info { }
+  .job-list-right { text-align: right; }
+
+  /* ===================== JOB DETAILS ===================== */
+  .job-detail-layout { display: grid; grid-template-columns: 1fr 340px; gap: 2rem; padding: 2rem; max-width: 1100px; margin: 0 auto; }
+  .job-detail-main { }
+  .job-detail-side { }
+  .back-btn { display: inline-flex; align-items: center; gap: 6px; color: var(--ink3); font-size: 14px; cursor: pointer; margin-bottom: 1.5rem; border: none; background: transparent; font-family: 'DM Sans', sans-serif; }
+  .back-btn:hover { color: var(--rust); }
+  .job-detail-header { margin-bottom: 2rem; }
+  .job-detail-title { font-family: 'Playfair Display', serif; font-size: 28px; font-weight: 700; color: var(--ink); line-height: 1.2; margin-bottom: 6px; }
+  .job-detail-company { font-size: 16px; color: var(--ink2); margin-bottom: 1rem; }
+  .job-detail-meta { display: flex; gap: 10px; flex-wrap: wrap; }
+  .divider { height: 1px; background: var(--border2); margin: 1.5rem 0; }
+  .content-section h3 { font-size: 15px; font-weight: 600; color: var(--ink); margin-bottom: 10px; }
+  .content-section p { font-size: 14px; color: var(--ink2); line-height: 1.7; margin-bottom: 12px; }
+  .req-list { list-style: none; }
+  .req-list li { display: flex; gap: 8px; align-items: flex-start; font-size: 14px; color: var(--ink2); margin-bottom: 8px; }
+  .req-list li::before { content: '✓'; color: var(--sage); font-weight: 700; flex-shrink: 0; margin-top: 1px; }
+  .side-card { background: var(--white); border: 1px solid var(--border2); border-radius: var(--radius-lg); padding: 1.5rem; margin-bottom: 1.25rem; }
+  .side-card h4 { font-size: 14px; font-weight: 600; margin-bottom: 1rem; }
+  .info-row { display: flex; gap: 10px; align-items: center; margin-bottom: 10px; font-size: 14px; color: var(--ink2); }
+  .info-row i { color: var(--rust); font-size: 16px; flex-shrink: 0; }
+
+  /* ===================== POST JOB ===================== */
+  .post-job-layout { display: grid; grid-template-columns: 1fr 320px; gap: 2rem; }
+  .form-card { background: var(--white); border: 1px solid var(--border2); border-radius: var(--radius-lg); padding: 2rem; }
+  .form-card h3 { font-size: 17px; font-weight: 600; margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 1px solid var(--border2); }
+
+  /* ===================== CATEGORIES ===================== */
+  .cat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.25rem; }
+  @media (max-width: 900px) { .cat-grid { grid-template-columns: repeat(2, 1fr); } }
+  .cat-card {
+    background: var(--white);
+    border: 1px solid var(--border2);
+    border-radius: var(--radius-lg);
+    padding: 1.75rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+  }
+  .cat-card:hover { border-color: var(--rust); background: var(--rust-light); }
+  .cat-icon {
+    width: 56px; height: 56px;
+    border-radius: 14px;
+    background: var(--cream);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 1rem;
+    font-size: 26px;
+    transition: background 0.2s;
+  }
+  .cat-card:hover .cat-icon { background: white; }
+  .cat-name { font-weight: 600; font-size: 15px; margin-bottom: 4px; }
+  .cat-count { font-size: 13px; color: var(--ink3); }
+
+  /* ===================== ABOUT ===================== */
+  .about-hero {
+    background: var(--ink);
+    padding: 4rem 2rem;
+    text-align: center;
+  }
+  .about-hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 42px;
+    color: var(--cream);
+    font-weight: 700;
+    margin-bottom: 1rem;
+  }
+  .about-hero p {
+    color: rgba(250,247,242,0.6);
+    font-size: 17px;
+    max-width: 540px;
+    margin: 0 auto;
+    line-height: 1.7;
+  }
+  .mission-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
+  .mission-card { background: var(--white); border: 1px solid var(--border2); border-radius: var(--radius-lg); padding: 2rem; }
+  .mission-icon { font-size: 28px; margin-bottom: 1rem; }
+  .mission-card h3 { font-size: 16px; font-weight: 600; margin-bottom: 8px; }
+  .mission-card p { font-size: 14px; color: var(--ink2); line-height: 1.7; }
+  .team-section { padding: 3rem 0; }
+  .values-list { list-style: none; }
+  .values-list li { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 1.25rem; font-size: 15px; color: var(--ink2); }
+  .value-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--rust); flex-shrink: 0; margin-top: 7px; }
+
+  /* ===================== CONTACT ===================== */
+  .contact-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; }
+  .contact-info-item { display: flex; gap: 14px; align-items: flex-start; margin-bottom: 1.5rem; }
+  .contact-icon-wrap { width: 44px; height: 44px; border-radius: 12px; background: var(--rust-light); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .contact-icon-wrap i { font-size: 20px; color: var(--rust); }
+  .contact-label { font-size: 13px; color: var(--ink3); margin-bottom: 3px; }
+  .contact-value { font-size: 15px; font-weight: 500; color: var(--ink); }
+
+  /* ===================== AUTH ===================== */
+  .auth-container {
+    min-height: calc(100vh - 60px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 3rem 2rem;
+  }
+  .auth-card {
+    background: var(--white);
+    border: 1px solid var(--border2);
+    border-radius: var(--radius-lg);
+    padding: 2.5rem;
+    width: 100%;
+    max-width: 440px;
+  }
+  .auth-tabs { display: flex; border-bottom: 1px solid var(--border2); margin-bottom: 2rem; }
+  .auth-tab {
+    flex: 1;
+    padding: 10px;
+    text-align: center;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    color: var(--ink3);
+    transition: all 0.15s;
+  }
+  .auth-tab.active { color: var(--rust); border-bottom-color: var(--rust); }
+  .auth-logo { text-align: center; margin-bottom: 1.5rem; }
+  .auth-logo span { font-family: 'Playfair Display', serif; font-size: 24px; }
+  .auth-logo span em { color: var(--rust); font-style: normal; }
+  .divider-text { display: flex; align-items: center; gap: 12px; margin: 1.25rem 0; color: var(--ink3); font-size: 13px; }
+  .divider-text::before, .divider-text::after { content: ''; flex: 1; height: 1px; background: var(--border2); }
+  .social-btn { width: 100%; padding: 11px; border: 1px solid var(--border); border-radius: var(--radius); background: white; font-family: 'DM Sans', sans-serif; font-size: 14px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; transition: background 0.15s; }
+  .social-btn:hover { background: var(--cream); }
+  .role-switch { display: flex; background: var(--cream); border-radius: 8px; padding: 3px; margin-bottom: 1.25rem; }
+  .role-btn { flex: 1; padding: 8px; text-align: center; font-size: 13px; font-weight: 500; cursor: pointer; border-radius: 6px; transition: all 0.15s; color: var(--ink3); }
+  .role-btn.active { background: var(--white); color: var(--rust); box-shadow: 0 1px 3px rgba(26,22,17,0.1); }
+
+  /* FOOTER */
+  footer {
+    background: var(--ink);
+    color: rgba(250,247,242,0.5);
+    padding: 2.5rem;
+    text-align: center;
+    font-size: 13px;
+    margin-top: 4rem;
+  }
+  footer strong { color: var(--cream); font-family: 'Playfair Display', serif; font-size: 18px; display: block; margin-bottom: 6px; }
+  footer em { color: var(--rust); font-style: normal; }
+
+  .toast {
+    position: fixed;
+    bottom: 2rem;
+    right: 2rem;
+    background: var(--ink);
+    color: var(--cream);
+    padding: 12px 20px;
+    border-radius: 10px;
+    font-size: 14px;
+    display: none;
+    z-index: 999;
+    animation: fadeIn 0.2s ease;
+  }
+  .toast.show { display: block; }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo" onclick="showPage('home')">Work<span>Bridge</span></div>
+  <ul class="nav-links">
+    <li><a href="#" onclick="showPage('home')" id="nav-home" class="active">Home</a></li>
+    <li><a href="#" onclick="showPage('jobs')" id="nav-jobs">Find Jobs</a></li>
+    <li><a href="#" onclick="showPage('categories')" id="nav-categories">Categories</a></li>
+    <li><a href="#" onclick="showPage('post')" id="nav-post">Post a Job</a></li>
+    <li><a href="#" onclick="showPage('about')" id="nav-about">About</a></li>
+    <li><a href="#" onclick="showPage('contact')" id="nav-contact">Contact</a></li>
+  </ul>
+  <div class="nav-actions">
+    <button class="btn-nav-outline" onclick="showPage('auth')">Log in</button>
+    <button class="btn-nav-fill" onclick="showPage('auth')">Sign up</button>
+  </div>
+</nav>
+
+<!-- ===== HOME ===== -->
+<div class="page active" id="page-home">
+  <div class="hero">
+    <div class="hero-inner">
+      <h1>Find Your Next <span>Local</span> Opportunity</h1>
+      <p class="hero-sub">WorkBridge connects job seekers with employers across Balochistan and Pakistan. Real jobs, real companies, real careers.</p>
+      <div class="hero-search">
+        <input type="text" placeholder="Job title, skills, or company…" id="hero-search-input">
+        <select>
+          <option>All Cities</option>
+          <option>Quetta</option>
+          <option>Karachi</option>
+          <option>Lahore</option>
+          <option>Islamabad</option>
+          <option>Peshawar</option>
+        </select>
+        <button onclick="showPage('jobs')"><i class="ti ti-search"></i> Search</button>
+      </div>
+      <div class="hero-stats">
+        <div>
+          <div class="hero-stat-num">1,240+</div>
+          <div class="hero-stat-label">Active jobs</div>
+        </div>
+        <div>
+          <div class="hero-stat-num">380+</div>
+          <div class="hero-stat-label">Companies</div>
+        </div>
+        <div>
+          <div class="hero-stat-num">14k+</div>
+          <div class="hero-stat-label">Registered users</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="quick-actions">
+    <button class="quick-action-btn" onclick="showPage('jobs')"><i class="ti ti-briefcase"></i> Browse all jobs</button>
+    <button class="quick-action-btn" onclick="showPage('post')"><i class="ti ti-plus"></i> Post a job</button>
+    <button class="quick-action-btn" onclick="showPage('categories')"><i class="ti ti-category"></i> Browse categories</button>
+    <button class="quick-action-btn" onclick="showPage('auth')"><i class="ti ti-user"></i> Create account</button>
+    <button class="quick-action-btn" onclick="showPage('contact')"><i class="ti ti-headset"></i> Get support</button>
+  </div>
+
+  <div class="section">
+    <div style="display:flex; align-items:flex-end; justify-content:space-between; margin-bottom:2rem;">
+      <div>
+        <div class="section-title">Featured Jobs</div>
+        <div class="section-sub">Hand-picked opportunities from top employers</div>
+      </div>
+      <button class="btn-outline" onclick="showPage('jobs')">View all <i class="ti ti-arrow-right"></i></button>
+    </div>
+    <div class="featured-grid">
+      <div class="card job-card" onclick="showJobDetail('Software Engineer','TechNova Solutions','Quetta','Full-time','PKR 80,000–120,000/mo','IT & Technology','2 days ago')">
+        <div class="job-card-top">
+          <div class="company-logo">💻</div>
+          <div>
+            <div class="job-title">Software Engineer</div>
+            <div class="job-company">TechNova Solutions</div>
+          </div>
+        </div>
+        <p style="font-size:13px;color:var(--ink3);line-height:1.6;">Build and maintain web applications for local government digital transformation projects.</p>
+        <div class="job-meta">
+          <span class="badge badge-rust">Full-time</span>
+          <span class="badge badge-gray"><i class="ti ti-map-pin" style="font-size:11px;"></i> Quetta</span>
+          <span class="badge badge-sage">IT</span>
+        </div>
+        <div class="job-footer">
+          <span class="job-salary">PKR 80,000–120,000/mo</span>
+          <span class="job-time">2 days ago</span>
+        </div>
+      </div>
+
+      <div class="card job-card" onclick="showJobDetail('Secondary School Teacher','Balochistan Public School','Quetta','Full-time','PKR 45,000–60,000/mo','Education','1 day ago')">
+        <div class="job-card-top">
+          <div class="company-logo">🎓</div>
+          <div>
+            <div class="job-title">Secondary School Teacher</div>
+            <div class="job-company">Balochistan Public School</div>
+          </div>
+        </div>
+        <p style="font-size:13px;color:var(--ink3);line-height:1.6;">Teach Mathematics and Sciences to grades 9–12 in a well-resourced government school.</p>
+        <div class="job-meta">
+          <span class="badge badge-rust">Full-time</span>
+          <span class="badge badge-gray"><i class="ti ti-map-pin" style="font-size:11px;"></i> Quetta</span>
+          <span class="badge badge-gold">Education</span>
+        </div>
+        <div class="job-footer">
+          <span class="job-salary">PKR 45,000–60,000/mo</span>
+          <span class="job-time">1 day ago</span>
+        </div>
+      </div>
+
+      <div class="card job-card" onclick="showJobDetail('Sales Executive','FastRetail Pk','Lahore','Full-time','PKR 55,000 + commission','Sales','3 days ago')">
+        <div class="job-card-top">
+          <div class="company-logo">📈</div>
+          <div>
+            <div class="job-title">Sales Executive</div>
+            <div class="job-company">FastRetail Pk</div>
+          </div>
+        </div>
+        <p style="font-size:13px;color:var(--ink3);line-height:1.6;">Drive B2B sales for FMCG products across southern Punjab distribution network.</p>
+        <div class="job-meta">
+          <span class="badge badge-rust">Full-time</span>
+          <span class="badge badge-gray"><i class="ti ti-map-pin" style="font-size:11px;"></i> Lahore</span>
+          <span class="badge badge-rust">Sales</span>
+        </div>
+        <div class="job-footer">
+          <span class="job-salary">PKR 55,000 + commission</span>
+          <span class="job-time">3 days ago</span>
+        </div>
+      </div>
+
+      <div class="card job-card" onclick="showJobDetail('Govt. Data Entry Officer','NADRA','Islamabad','Govt / Permanent','PKR 40,000–50,000/mo','Government','5 hours ago')">
+        <div class="job-card-top">
+          <div class="company-logo">🏛️</div>
+          <div>
+            <div class="job-title">Data Entry Officer</div>
+            <div class="job-company">NADRA</div>
+          </div>
+        </div>
+        <p style="font-size:13px;color:var(--ink3);line-height:1.6;">Process and verify national identity records in the central database department.</p>
+        <div class="job-meta">
+          <span class="badge badge-sage">Govt / Permanent</span>
+          <span class="badge badge-gray"><i class="ti ti-map-pin" style="font-size:11px;"></i> Islamabad</span>
+        </div>
+        <div class="job-footer">
+          <span class="job-salary">PKR 40,000–50,000/mo</span>
+          <span class="job-time">5 hours ago</span>
+        </div>
+      </div>
+
+      <div class="card job-card" onclick="showJobDetail('Network Administrator','ConnectKhi','Karachi','Full-time','PKR 70,000–95,000/mo','IT & Technology','4 days ago')">
+        <div class="job-card-top">
+          <div class="company-logo">🌐</div>
+          <div>
+            <div class="job-title">Network Administrator</div>
+            <div class="job-company">ConnectKhi</div>
+          </div>
+        </div>
+        <p style="font-size:13px;color:var(--ink3);line-height:1.6;">Manage and secure enterprise network infrastructure for a leading ISP in Karachi.</p>
+        <div class="job-meta">
+          <span class="badge badge-rust">Full-time</span>
+          <span class="badge badge-gray"><i class="ti ti-map-pin" style="font-size:11px;"></i> Karachi</span>
+          <span class="badge badge-sage">IT</span>
+        </div>
+        <div class="job-footer">
+          <span class="job-salary">PKR 70,000–95,000/mo</span>
+          <span class="job-time">4 days ago</span>
+        </div>
+      </div>
+
+      <div class="card job-card" onclick="showJobDetail('Medical Officer','Bolan Medical College','Quetta','Govt / Permanent','PKR 90,000–130,000/mo','Healthcare','1 day ago')">
+        <div class="job-card-top">
+          <div class="company-logo">🏥</div>
+          <div>
+            <div class="job-title">Medical Officer</div>
+            <div class="job-company">Bolan Medical College</div>
+          </div>
+        </div>
+        <p style="font-size:13px;color:var(--ink3);line-height:1.6;">Provide outpatient and emergency care at the affiliated teaching hospital in Quetta.</p>
+        <div class="job-meta">
+          <span class="badge badge-sage">Govt / Permanent</span>
+          <span class="badge badge-gray"><i class="ti ti-map-pin" style="font-size:11px;"></i> Quetta</span>
+          <span class="badge badge-gold">Healthcare</span>
+        </div>
+        <div class="job-footer">
+          <span class="job-salary">PKR 90,000–130,000/mo</span>
+          <span class="job-time">1 day ago</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div style="background:var(--rust);padding:3rem 2rem;text-align:center;">
+    <div style="max-width:600px;margin:0 auto;">
+      <h2 style="font-family:'Playfair Display',serif;font-size:28px;color:white;margin-bottom:0.75rem;">Are you hiring?</h2>
+      <p style="color:rgba(255,255,255,0.75);margin-bottom:1.5rem;font-size:15px;">Post your job listing and reach thousands of qualified candidates across Pakistan today.</p>
+      <button class="btn-primary" style="background:white;color:var(--rust);" onclick="showPage('post')">Post a Job Free <i class="ti ti-arrow-right"></i></button>
+    </div>
+  </div>
+
+  <footer><strong>Work<em>Bridge</em></strong>Connecting local talent with local opportunity · Pakistan's community job platform</footer>
+</div>
+
+<!-- ===== FIND JOBS ===== -->
+<div class="page" id="page-jobs">
+  <div class="jobs-layout">
+    <aside class="filters-panel">
+      <div style="background:var(--white);border:1px solid var(--border2);border-radius:var(--radius-lg);padding:1.5rem;">
+        <h3 style="font-size:15px;font-weight:600;margin-bottom:1.5rem;">Filters</h3>
+
+        <div class="filter-section">
+          <div class="filter-title">Location</div>
+          <div class="filter-option"><input type="checkbox" id="f-quetta" checked><label for="f-quetta">Quetta</label></div>
+          <div class="filter-option"><input type="checkbox" id="f-karachi"><label for="f-karachi">Karachi</label></div>
+          <div class="filter-option"><input type="checkbox" id="f-lahore"><label for="f-lahore">Lahore</label></div>
+          <div class="filter-option"><input type="checkbox" id="f-islamabad"><label for="f-islamabad">Islamabad</label></div>
+          <div class="filter-option"><input type="checkbox" id="f-peshawar"><label for="f-peshawar">Peshawar</label></div>
+        </div>
+
+        <div class="filter-section">
+          <div class="filter-title">Job Type</div>
+          <div class="filter-option"><input type="checkbox" id="ft-full" checked><label for="ft-full">Full-time</label></div>
+          <div class="filter-option"><input type="checkbox" id="ft-part"><label for="ft-part">Part-time</label></div>
+          <div class="filter-option"><input type="checkbox" id="ft-govt"><label for="ft-govt">Government</label></div>
+          <div class="filter-option"><input type="checkbox" id="ft-remote"><label for="ft-remote">Remote</label></div>
+          <div class="filter-option"><input type="checkbox" id="ft-contract"><label for="ft-contract">Contract</label></div>
+        </div>
+
+        <div class="filter-section">
+          <div class="filter-title">Category</div>
+          <div class="filter-option"><input type="checkbox" id="fc-it"><label for="fc-it">IT & Technology</label></div>
+          <div class="filter-option"><input type="checkbox" id="fc-edu"><label for="fc-edu">Education</label></div>
+          <div class="filter-option"><input type="checkbox" id="fc-govt"><label for="fc-govt">Government</label></div>
+          <div class="filter-option"><input type="checkbox" id="fc-sales"><label for="fc-sales">Sales & Marketing</label></div>
+          <div class="filter-option"><input type="checkbox" id="fc-health"><label for="fc-health">Healthcare</label></div>
+          <div class="filter-option"><input type="checkbox" id="fc-finance"><label for="fc-finance">Finance</label></div>
+        </div>
+
+        <button class="btn-primary" style="width:100%;">Apply Filters</button>
+        <button class="btn-outline" style="width:100%;margin-top:8px;font-size:13px;" onclick="showToast('Filters cleared!')">Clear all</button>
+      </div>
+    </aside>
+
+    <div class="jobs-list">
+      <div class="search-bar-row">
+        <input type="text" placeholder="Search job title, company, or keyword…">
+        <button class="btn-primary"><i class="ti ti-search"></i> Search</button>
+      </div>
+      <div class="results-info">Showing <strong>24 results</strong> in Quetta · Sorted by: Most Recent</div>
+
+      <div id="job-list-container"></div>
+    </div>
+  </div>
+  <footer><strong>Work<em>Bridge</em></strong>Connecting local talent with local opportunity · Pakistan's community job platform</footer>
+</div>
+
+<!-- ===== JOB DETAILS ===== -->
+<div class="page" id="page-detail">
+  <div class="section" style="padding-top:2rem;padding-bottom:0;">
+    <button class="back-btn" onclick="showPage('jobs')"><i class="ti ti-arrow-left"></i> Back to jobs</button>
+  </div>
+  <div class="job-detail-layout">
+    <main class="job-detail-main">
+      <div class="job-detail-header">
+        <div style="display:flex;gap:16px;align-items:flex-start;margin-bottom:1.25rem;">
+          <div class="company-logo" style="width:60px;height:60px;font-size:26px;" id="detail-logo">💻</div>
+          <div>
+            <div class="job-detail-title" id="detail-title">Software Engineer</div>
+            <div class="job-detail-company" id="detail-company">TechNova Solutions · Quetta</div>
+            <div class="job-detail-meta" id="detail-meta"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="content-section">
+        <h3>About the role</h3>
+        <p>We are looking for a skilled software engineer to join our growing team. You will be responsible for designing, developing, and maintaining web-based applications that serve thousands of users across Balochistan and beyond.</p>
+        <p>This is an exciting opportunity to work on meaningful projects that digitize local government services and improve access to information for citizens in your community.</p>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="content-section">
+        <h3>Requirements</h3>
+        <ul class="req-list">
+          <li>Bachelor's degree in Computer Science or related field</li>
+          <li>2+ years of professional software development experience</li>
+          <li>Proficiency in JavaScript, Python, or similar languages</li>
+          <li>Experience with REST APIs and relational databases</li>
+          <li>Strong problem-solving and communication skills</li>
+          <li>Ability to work in an Agile team environment</li>
+        </ul>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="content-section">
+        <h3>Benefits</h3>
+        <ul class="req-list">
+          <li>Competitive salary package + annual bonus</li>
+          <li>Health insurance for employee and family</li>
+          <li>Flexible work hours and hybrid options</li>
+          <li>Professional development budget</li>
+          <li>EOBI and gratuity</li>
+        </ul>
+      </div>
+    </main>
+
+    <aside class="job-detail-side">
+      <div class="side-card">
+        <div style="text-align:center;margin-bottom:1.5rem;">
+          <div style="font-size:24px;font-weight:700;font-family:'Playfair Display',serif;color:var(--sage);" id="detail-salary">PKR 80,000–120,000/mo</div>
+          <div style="font-size:12px;color:var(--ink3);margin-top:3px;">Monthly salary</div>
+        </div>
+        <button class="btn-primary" style="width:100%;justify-content:center;margin-bottom:8px;" onclick="showToast('Application submitted! ✓')">
+          <i class="ti ti-send"></i> Apply Now
+        </button>
+        <button class="btn-outline" style="width:100%;justify-content:center;" onclick="showToast('Job saved to bookmarks ♥')">
+          <i class="ti ti-bookmark"></i> Save Job
+        </button>
+      </div>
+
+      <div class="side-card">
+        <h4>Job overview</h4>
+        <div class="info-row"><i class="ti ti-map-pin"></i> <span id="detail-location">Quetta, Balochistan</span></div>
+        <div class="info-row"><i class="ti ti-briefcase"></i> <span id="detail-type">Full-time</span></div>
+        <div class="info-row"><i class="ti ti-category"></i> <span id="detail-cat">IT & Technology</span></div>
+        <div class="info-row"><i class="ti ti-clock"></i> <span id="detail-posted">Posted 2 days ago</span></div>
+        <div class="info-row"><i class="ti ti-users"></i> 12 applicants so far</div>
+      </div>
+
+      <div class="side-card">
+        <h4>About the company</h4>
+        <p style="font-size:13px;color:var(--ink2);line-height:1.7;">A leading software house in Quetta working on digital transformation initiatives for the public and private sector across Balochistan.</p>
+        <a href="#" style="font-size:13px;color:var(--rust);display:inline-flex;align-items:center;gap:4px;margin-top:8px;text-decoration:none;" onclick="return false;">View company profile <i class="ti ti-arrow-right"></i></a>
+      </div>
+    </aside>
+  </div>
+  <footer><strong>Work<em>Bridge</em></strong>Connecting local talent with local opportunity · Pakistan's community job platform</footer>
+</div>
+
+<!-- ===== POST A JOB ===== -->
+<div class="page" id="page-post">
+  <div class="section">
+    <div class="section-title">Post a Job</div>
+    <p class="section-sub">Reach thousands of qualified candidates across Pakistan. First listing is free.</p>
+
+    <div class="post-job-layout">
+      <div class="form-card">
+        <h3><i class="ti ti-file-description" style="color:var(--rust);"></i> Job Details</h3>
+        <div class="grid-2">
+          <div class="form-group">
+            <label class="form-label">Job Title *</label>
+            <input class="form-input" type="text" placeholder="e.g. Software Engineer">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Company Name *</label>
+            <input class="form-input" type="text" placeholder="Your company name">
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label class="form-label">Location *</label>
+            <select class="form-select">
+              <option value="">Select city</option>
+              <option>Quetta</option>
+              <option>Karachi</option>
+              <option>Lahore</option>
+              <option>Islamabad</option>
+              <option>Peshawar</option>
+              <option>Multan</option>
+              <option>Other</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Job Type *</label>
+            <select class="form-select">
+              <option>Full-time</option>
+              <option>Part-time</option>
+              <option>Contract</option>
+              <option>Government / Permanent</option>
+              <option>Remote</option>
+              <option>Internship</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label class="form-label">Category *</label>
+            <select class="form-select">
+              <option>IT & Technology</option>
+              <option>Education</option>
+              <option>Government</option>
+              <option>Sales & Marketing</option>
+              <option>Healthcare</option>
+              <option>Finance & Banking</option>
+              <option>Engineering</option>
+              <option>Other</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Salary Range (PKR)</label>
+            <input class="form-input" type="text" placeholder="e.g. 60,000 – 80,000/mo">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Job Description *</label>
+          <textarea class="form-textarea" placeholder="Describe the role, responsibilities, and what a day looks like…"></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Requirements</label>
+          <textarea class="form-textarea" style="min-height:90px;" placeholder="List key qualifications, skills, and experience needed…"></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Benefits (optional)</label>
+          <textarea class="form-textarea" style="min-height:70px;" placeholder="Health insurance, annual bonus, transport, etc."></textarea>
+        </div>
+        <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:0.5rem;">
+          <button class="btn-outline">Save Draft</button>
+          <button class="btn-primary" onclick="showToast('Job published successfully! ✓')"><i class="ti ti-send"></i> Publish Job</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="side-card" style="position:sticky;top:80px;">
+          <h4 style="margin-bottom:1.25rem;">Posting tips</h4>
+          <ul class="req-list">
+            <li>Use a clear, specific job title candidates actually search for</li>
+            <li>Include a salary range — listings with salary get 3x more applications</li>
+            <li>Be specific about location; remote-friendly = wider talent pool</li>
+            <li>List must-have vs nice-to-have requirements separately</li>
+            <li>Mention benefits — even small perks matter to local candidates</li>
+          </ul>
+          <div class="divider"></div>
+          <div style="font-size:13px;color:var(--ink3);">
+            <strong style="color:var(--ink);display:block;margin-bottom:4px;">Free plan includes:</strong>
+            1 active listing · 30-day duration · Standard visibility
+          </div>
+          <button class="btn-outline" style="width:100%;margin-top:12px;font-size:13px;" onclick="showToast('Upgrade options coming soon!')">Upgrade for more exposure ↗</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <footer><strong>Work<em>Bridge</em></strong>Connecting local talent with local opportunity · Pakistan's community job platform</footer>
+</div>
+
+<!-- ===== CATEGORIES ===== -->
+<div class="page" id="page-categories">
+  <div class="section">
+    <div class="section-title">Browse by Category</div>
+    <p class="section-sub">Find jobs in your field — click any category to explore open positions</p>
+
+    <div class="cat-grid">
+      <div class="cat-card" onclick="showPage('jobs')">
+        <div class="cat-icon">💻</div>
+        <div class="cat-name">IT & Technology</div>
+        <div class="cat-count">214 open jobs</div>
+      </div>
+      <div class="cat-card" onclick="showPage('jobs')">
+        <div class="cat-icon">🎓</div>
+        <div class="cat-name">Education</div>
+        <div class="cat-count">187 open jobs</div>
+      </div>
+      <div class="cat-card" onclick="showPage('jobs')">
+        <div class="cat-icon">🏛️</div>
+        <div class="cat-name">Government</div>
+        <div class="cat-count">143 open jobs</div>
+      </div>
+      <div class="cat-card" onclick="showPage('jobs')">
+        <div class="cat-icon">📈</div>
+        <div class="cat-name">Sales & Marketing</div>
+        <div class="cat-count">128 open jobs</div>
+      </div>
+      <div class="cat-card" onclick="showPage('jobs')">
+        <div class="cat-icon">🏥</div>
+        <div class="cat-name">Healthcare</div>
+        <div class="cat-count">96 open jobs</div>
+      </div>
+      <div class="cat-card" onclick="showPage('jobs')">
+        <div class="cat-icon">💰</div>
+        <div class="cat-name">Finance & Banking</div>
+        <div class="cat-count">84 open jobs</div>
+      </div>
+      <div class="cat-card" onclick="showPage('jobs')">
+        <div class="cat-icon">⚙️</div>
+        <div class="cat-name">Engineering</div>
+        <div class="cat-count">77 open jobs</div>
+      </div>
+      <div class="cat-card" onclick="showPage('jobs')">
+        <div class="cat-icon">🚚</div>
+        <div class="cat-name">Logistics & Supply</div>
+        <div class="cat-count">63 open jobs</div>
+      </div>
+      <div class="cat-card" onclick="showPage('jobs')">
+        <div class="cat-icon">🍽️</div>
+        <div class="cat-name">Hospitality & Food</div>
+        <div class="cat-count">58 open jobs</div>
+      </div>
+      <div class="cat-card" onclick="showPage('jobs')">
+        <div class="cat-icon">🎨</div>
+        <div class="cat-name">Design & Creative</div>
+        <div class="cat-count">51 open jobs</div>
+      </div>
+      <div class="cat-card" onclick="showPage('jobs')">
+        <div class="cat-icon">⚖️</div>
+        <div class="cat-name">Legal & Compliance</div>
+        <div class="cat-count">39 open jobs</div>
+      </div>
+      <div class="cat-card" onclick="showPage('jobs')">
+        <div class="cat-icon">🌾</div>
+        <div class="cat-name">Agriculture</div>
+        <div class="cat-count">34 open jobs</div>
+      </div>
+    </div>
+  </div>
+  <footer><strong>Work<em>Bridge</em></strong>Connecting local talent with local opportunity · Pakistan's community job platform</footer>
+</div>
+
+<!-- ===== ABOUT ===== -->
+<div class="page" id="page-about">
+  <div class="about-hero">
+    <h1>Our Mission</h1>
+    <p>WorkBridge was built to close the gap between local talent and local opportunity — starting in Balochistan, growing across Pakistan.</p>
+  </div>
+
+  <div class="section">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:3rem;align-items:center;margin-bottom:4rem;">
+      <div>
+        <div class="section-title">Why WorkBridge?</div>
+        <p style="color:var(--ink2);font-size:15px;line-height:1.8;margin-bottom:1rem;">Millions of Pakistanis search for employment every year, yet many miss out simply because job listings are scattered, inaccessible, or concentrated in a few major cities.</p>
+        <p style="color:var(--ink2);font-size:15px;line-height:1.8;margin-bottom:1rem;">WorkBridge was created to change that. We believe every qualified candidate in Quetta, Turbat, or Khuzdar deserves equal access to career opportunities — not just those in Karachi or Lahore.</p>
+        <p style="color:var(--ink2);font-size:15px;line-height:1.8;">We built a platform that is simple, fast, local, and free — because barriers to employment should never be technological.</p>
+      </div>
+      <div style="background:var(--white);border:1px solid var(--border2);border-radius:var(--radius-lg);padding:2rem;">
+        <div class="section-title" style="font-size:22px;margin-bottom:1.5rem;">Our values</div>
+        <ul class="values-list">
+          <li><div class="value-dot"></div><div><strong>Accessibility first</strong> — every feature is designed for low-bandwidth and mobile users.</div></li>
+          <li><div class="value-dot"></div><div><strong>Local focus</strong> — we prioritize underserved cities and regions in every product decision.</div></li>
+          <li><div class="value-dot"></div><div><strong>Transparency</strong> — no hidden fees, no opaque algorithms, no paid placement without disclosure.</div></li>
+          <li><div class="value-dot"></div><div><strong>Community</strong> — we work with local colleges, government offices, and NGOs to grow access.</div></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="section-title" style="margin-bottom:1rem;">What we do</div>
+    <p class="section-sub">Three things — done well</p>
+    <div class="mission-grid">
+      <div class="mission-card">
+        <div class="mission-icon"><i class="ti ti-search" style="font-size:28px;color:var(--rust);"></i></div>
+        <h3>Job Discovery</h3>
+        <p>We aggregate listings from government notices, company websites, and direct employer posts — all in one searchable place, updated daily.</p>
+      </div>
+      <div class="mission-card">
+        <div class="mission-icon"><i class="ti ti-users" style="font-size:28px;color:var(--sage);"></i></div>
+        <h3>Candidate Matching</h3>
+        <p>Smart filters and category browsing help job seekers find relevant openings without wading through irrelevant listings from other cities.</p>
+      </div>
+      <div class="mission-card">
+        <div class="mission-icon"><i class="ti ti-building" style="font-size:28px;color:var(--gold);"></i></div>
+        <h3>Employer Tools</h3>
+        <p>Local businesses and government departments can post jobs, manage applications, and build their employer brand with zero technical expertise required.</p>
+      </div>
+    </div>
+  </div>
+  <footer><strong>Work<em>Bridge</em></strong>Connecting local talent with local opportunity · Pakistan's community job platform</footer>
+</div>
+
+<!-- ===== CONTACT ===== -->
+<div class="page" id="page-contact">
+  <div class="section">
+    <div class="section-title">Get in Touch</div>
+    <p class="section-sub">Questions, support, or partnership inquiries — we're here to help.</p>
+
+    <div class="contact-layout">
+      <div>
+        <div style="background:var(--white);border:1px solid var(--border2);border-radius:var(--radius-lg);padding:2rem;">
+          <h3 style="font-size:17px;font-weight:600;margin-bottom:1.5rem;">Send us a message</h3>
+          <div class="grid-2">
+            <div class="form-group">
+              <label class="form-label">Full name</label>
+              <input class="form-input" type="text" placeholder="Your name">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Email address</label>
+              <input class="form-input" type="email" placeholder="your@email.com">
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Subject</label>
+            <select class="form-select">
+              <option>General inquiry</option>
+              <option>Technical support</option>
+              <option>Employer inquiry</option>
+              <option>Report a problem</option>
+              <option>Partnership</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Message</label>
+            <textarea class="form-textarea" placeholder="How can we help you?"></textarea>
+          </div>
+          <button class="btn-primary" onclick="showToast('Message sent! We\'ll reply within 24 hours.')"><i class="ti ti-send"></i> Send Message</button>
+        </div>
+      </div>
+
+      <div>
+        <div style="margin-bottom:2rem;">
+          <div class="section-title" style="font-size:22px;margin-bottom:0.5rem;">Contact Information</div>
+          <p style="color:var(--ink3);font-size:14px;margin-bottom:2rem;">Our support team is available 9am–6pm PKT, Monday to Saturday.</p>
+
+          <div class="contact-info-item">
+            <div class="contact-icon-wrap"><i class="ti ti-mail"></i></div>
+            <div>
+              <div class="contact-label">Support email</div>
+              <div class="contact-value">support@workbridge.pk</div>
+            </div>
+          </div>
+          <div class="contact-info-item">
+            <div class="contact-icon-wrap"><i class="ti ti-phone"></i></div>
+            <div>
+              <div class="contact-label">Phone / WhatsApp</div>
+              <div class="contact-value">+92 81 234 5678</div>
+            </div>
+          </div>
+          <div class="contact-info-item">
+            <div class="contact-icon-wrap"><i class="ti ti-map-pin"></i></div>
+            <div>
+              <div class="contact-label">Office address</div>
+              <div class="contact-value">Jinnah Road, Quetta, Balochistan</div>
+            </div>
+          </div>
+        </div>
+
+        <div style="background:var(--white);border:1px solid var(--border2);border-radius:var(--radius-lg);padding:1.5rem;">
+          <h4 style="font-size:15px;font-weight:600;margin-bottom:1rem;">Frequently asked</h4>
+          <div style="margin-bottom:12px;">
+            <div style="font-size:14px;font-weight:500;margin-bottom:4px;">Is posting a job free?</div>
+            <div style="font-size:13px;color:var(--ink2);">Yes, the first listing is completely free. Paid plans offer boosted visibility.</div>
+          </div>
+          <div style="margin-bottom:12px;">
+            <div style="font-size:14px;font-weight:500;margin-bottom:4px;">How do I apply for a job?</div>
+            <div style="font-size:13px;color:var(--ink2);">Create a free account, then click "Apply Now" on any job listing page.</div>
+          </div>
+          <div>
+            <div style="font-size:14px;font-weight:500;margin-bottom:4px;">Is WorkBridge only for Quetta?</div>
+            <div style="font-size:13px;color:var(--ink2);">No — we list jobs from across Pakistan, with a special focus on Balochistan cities.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <footer><strong>Work<em>Bridge</em></strong>Connecting local talent with local opportunity · Pakistan's community job platform</footer>
+</div>
+
+<!-- ===== AUTH ===== -->
+<div class="page" id="page-auth">
+  <div class="auth-container">
+    <div class="auth-card">
+      <div class="auth-logo"><span>Work<em>Bridge</em></span></div>
+      <div class="auth-tabs">
+        <div class="auth-tab active" id="tab-login" onclick="switchTab('login')">Log in</div>
+        <div class="auth-tab" id="tab-signup" onclick="switchTab('signup')">Sign up</div>
+      </div>
+
+      <div id="auth-login-form">
+        <div class="form-group">
+          <label class="form-label">Email</label>
+          <input class="form-input" type="email" placeholder="your@email.com">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <input class="form-input" type="password" placeholder="••••••••">
+        </div>
+        <div style="display:flex;justify-content:flex-end;margin-bottom:1.25rem;">
+          <a href="#" style="font-size:13px;color:var(--rust);text-decoration:none;" onclick="return false;">Forgot password?</a>
+        </div>
+        <button class="btn-primary" style="width:100%;justify-content:center;" onclick="showToast('Logged in successfully! ✓')">Log in</button>
+        <div class="divider-text">or continue with</div>
+        <button class="social-btn">🔵 Continue with Google</button>
+      </div>
+
+      <div id="auth-signup-form" style="display:none;">
+        <div class="role-switch">
+          <div class="role-btn active" onclick="setRole(this)">Job Seeker</div>
+          <div class="role-btn" onclick="setRole(this)">Employer</div>
+        </div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label class="form-label">First name</label>
+            <input class="form-input" type="text" placeholder="Ahmed">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Last name</label>
+            <input class="form-input" type="text" placeholder="Khan">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email</label>
+          <input class="form-input" type="email" placeholder="your@email.com">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <input class="form-input" type="password" placeholder="At least 8 characters">
+        </div>
+        <div class="form-group">
+          <label class="form-label">City</label>
+          <select class="form-select">
+            <option>Quetta</option>
+            <option>Karachi</option>
+            <option>Lahore</option>
+            <option>Islamabad</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <button class="btn-primary" style="width:100%;justify-content:center;" onclick="showToast('Account created! Welcome to WorkBridge ✓')">Create account</button>
+        <div class="divider-text">or sign up with</div>
+        <button class="social-btn">🔵 Continue with Google</button>
+      </div>
+
+      <p style="font-size:12px;color:var(--ink3);text-align:center;margin-top:1.25rem;">By continuing, you agree to our <a href="#" style="color:var(--rust);text-decoration:none;" onclick="return false;">Terms</a> and <a href="#" style="color:var(--rust);text-decoration:none;" onclick="return false;">Privacy Policy</a></p>
+    </div>
+  </div>
+  <footer><strong>Work<em>Bridge</em></strong>Connecting local talent with local opportunity · Pakistan's community job platform</footer>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const jobs = [
+  {title:'Software Engineer',company:'TechNova Solutions',city:'Quetta',type:'Full-time',cat:'IT',salary:'PKR 80,000–120,000/mo',icon:'💻',posted:'2 days ago'},
+  {title:'Secondary School Teacher',company:'Balochistan Public School',city:'Quetta',type:'Full-time',cat:'Education',salary:'PKR 45,000–60,000/mo',icon:'🎓',posted:'1 day ago'},
+  {title:'Sales Executive',company:'FastRetail Pk',city:'Lahore',type:'Full-time',cat:'Sales',salary:'PKR 55,000 + comm.',icon:'📈',posted:'3 days ago'},
+  {title:'Data Entry Officer',company:'NADRA',city:'Islamabad',type:'Government',cat:'Govt',salary:'PKR 40,000–50,000/mo',icon:'🏛️',posted:'5 hours ago'},
+  {title:'Network Administrator',company:'ConnectKhi',city:'Karachi',type:'Full-time',cat:'IT',salary:'PKR 70,000–95,000/mo',icon:'🌐',posted:'4 days ago'},
+  {title:'Medical Officer',company:'Bolan Medical College',city:'Quetta',type:'Government',cat:'Healthcare',salary:'PKR 90,000–130,000/mo',icon:'🏥',posted:'1 day ago'},
+  {title:'Accounts Officer',company:'HBL',city:'Quetta',type:'Full-time',cat:'Finance',salary:'PKR 60,000–80,000/mo',icon:'💰',posted:'2 days ago'},
+  {title:'Civil Engineer',company:'FWO',city:'Quetta',type:'Government',cat:'Engineering',salary:'PKR 75,000–100,000/mo',icon:'⚙️',posted:'6 days ago'},
+  {title:'Graphic Designer',company:'Pixel Studio',city:'Karachi',type:'Full-time',cat:'Design',salary:'PKR 50,000–70,000/mo',icon:'🎨',posted:'3 days ago'},
+  {title:'HR Manager',company:'Habib Bank Ltd',city:'Lahore',type:'Full-time',cat:'HR',salary:'PKR 85,000–110,000/mo',icon:'👥',posted:'1 week ago'},
+  {title:'University Lecturer',company:'University of Balochistan',city:'Quetta',type:'Government',cat:'Education',salary:'PKR 65,000–85,000/mo',icon:'🎓',posted:'4 days ago'},
+  {title:'IT Support Officer',company:'PTCL',city:'Peshawar',type:'Full-time',cat:'IT',salary:'PKR 40,000–55,000/mo',icon:'💻',posted:'2 days ago'},
+];
+
+function renderJobList() {
+  const container = document.getElementById('job-list-container');
+  container.innerHTML = jobs.map(j => `
+    <div class="job-list-item" onclick="showJobDetail('${j.title}','${j.company}','${j.city}','${j.type}','${j.salary}','${j.cat}','${j.posted}')">
+      <div class="job-list-top">
+        <div class="job-list-left">
+          <div class="company-logo">${j.icon}</div>
+          <div class="job-list-info">
+            <div class="job-title">${j.title}</div>
+            <div class="job-company" style="margin-top:2px;">${j.company} · ${j.city}</div>
+            <div class="job-meta" style="margin-top:8px;">
+              <span class="badge badge-rust">${j.type}</span>
+              <span class="badge badge-gray">${j.cat}</span>
+            </div>
+          </div>
+        </div>
+        <div class="job-list-right">
+          <div class="job-salary">${j.salary}</div>
+          <div class="job-time" style="margin-top:4px;">${j.posted}</div>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+renderJobList();
+
+
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  const navEl = document.getElementById('nav-' + name);
+  if (navEl) navEl.classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+function showJobDetail(title, company, city, type, salary, cat, posted) {
+  document.getElementById('detail-title').textContent = title;
+  document.getElementById('detail-company').textContent = company + ' · ' + city;
+  document.getElementById('detail-salary').textContent = salary;
+  document.getElementById('detail-location').textContent = city;
+  document.getElementById('detail-type').textContent = type;
+  document.getElementById('detail-cat').textContent = cat;
+  document.getElementById('detail-posted').textContent = 'Posted ' + posted;
+  const icons = {'IT':'💻','Education':'🎓','Sales':'📈','Govt':'🏛️','Healthcare':'🏥','Finance':'💰','Engineering':'⚙️','Design':'🎨','HR':'👥','Government':'🏛️','IT & Technology':'💻'};
+  document.getElementById('detail-logo').textContent = icons[cat] || '💼';
+  const meta = document.getElementById('detail-meta');
+  meta.innerHTML = `<span class="badge badge-rust">${type}</span><span class="badge badge-gray"><i class="ti ti-map-pin" style="font-size:11px;"></i> ${city}</span><span class="badge badge-sage">${cat}</span>`;
+  showPage('detail');
+}
+
+function switchTab(tab) {
+  document.getElementById('auth-login-form').style.display = tab === 'login' ? '' : 'none';
+  document.getElementById('auth-signup-form').style.display = tab === 'signup' ? '' : 'none';
+  document.getElementById('tab-login').classList.toggle('active', tab === 'login');
+  document.getElementById('tab-signup').classList.toggle('active', tab === 'signup');
+}
+
+function setRole(el) {
+  el.parentElement.querySelectorAll('.role-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+}
+
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2800);
+}
+</script>
+</body>
+</html>
